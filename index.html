@@ -1568,9 +1568,9 @@ function celebrate() {
 }
 
 /* ---------- boot ---------- */
-function start(data) {
-  let d = valid(data) ? data : null;
-  if (!d) { try { const s = JSON.parse(localStorage.getItem(KEY)); if (valid(s)) d = s; } catch (e) {} }
+function start() {
+  let d = null;
+  try { const s = JSON.parse(localStorage.getItem(KEY)); if (valid(s)) d = s; } catch (e) {}
   measure();
   if (d) {
     S = d.S; first = d.first || JSON.stringify(d.S); history = Array.isArray(d.history) ? d.history : [];
@@ -1595,9 +1595,7 @@ App.games.klondike = {
     if (!fx.hidden) { fxRun++; fx.hidden = true; showWin(); }   /* cut a running cascade straight to the result */
   }
 };
-const hot = window.claude && window.claude.hot;
-if (hot && hot.snapshot) hot.snapshot(() => snapshot());
-if (hot && hot.ready) hot.ready(start); else start((hot && hot.data) || {});
+start();
 })();
 </script>
 

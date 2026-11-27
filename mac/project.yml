@@ -13,7 +13,7 @@ settings:
     DEVELOPMENT_TEAM: 4PSYWG2GAA
     CODE_SIGN_STYLE: Automatic
     MARKETING_VERSION: "1.0"
-    CURRENT_PROJECT_VERSION: 2    # Mac build numbers are independent of iOS; 1 was uploaded with a blank web view
+    CURRENT_PROJECT_VERSION: 5    # Mac build numbers are counted separately from iOS; raise before every Mac upload (same version+build on this platform is refused as a Redundant Binary Upload)
     SWIFT_VERSION: "5.9"
 targets:
   CardTable:

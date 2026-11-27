@@ -6,7 +6,7 @@ Apple's process has fewer forms than Google's but needs a paid membership and a 
 
 | Item | Where |
 |---|---|
-| iOS project, bundle id `com.lvalverdeb.cardtable`, version 1.0 build 1, iOS 14 and later, iPhone and iPad | `ios/App/App.xcodeproj` |
+| iOS project, bundle id `com.lvalverdeb.cardtable`, version 1.0, iPhone and iPad. Builds 1 and 2 are on App Store Connect and build 2 is the one submitted for review; the project is set to build 3 for the next upload | `ios/App/App.xcodeproj` |
 | App icon (1024 × 1024, in the asset catalog) and splash | `ios/App/App/Assets.xcassets` |
 | Screenshots, one named set per App Store Connect slot, in `store/apple/screenshots/{en,es,fr}/`: | |
 | · iPhone with Dynamic Island (medium display), 1206 × 2622, **required**, seven shots | `iphone-dynamic-island-medium-*.png` |
@@ -60,7 +60,7 @@ xcodebuild -project mac/CardTable.xcodeproj -scheme CardTable -configuration Rel
 xcodebuild -exportArchive -archivePath mac/build/CardTable.xcarchive -exportOptionsPlist mac/export-appstore.plist -exportPath mac/build/export -allowProvisioningUpdates
 ```
 
-Before uploading, `mac/smoke.sh` should print a `smoke: loaded:` line with the page title. Each upload needs a higher `CURRENT_PROJECT_VERSION` in `mac/project.yml` (Mac build numbers are separate from iOS). On the macOS version page use the screenshots in `store/apple/mac/screenshots/{en,es,fr}` (2880 × 1800), the same descriptions and keywords, and the same App Privacy answers. The build appears under the macOS version's Build section after processing.
+Before uploading, `mac/smoke.sh` should print a `smoke: loaded:` line with the page title. Each upload needs a higher `CURRENT_PROJECT_VERSION` in `mac/project.yml`. Build numbers are counted per platform even though both share the bundle identifier (App Store Connect lists iOS and macOS builds separately under TestFlight, and both platforms can have a build 2). What is refused, as a "Redundant Binary Upload", is a second upload with the same version and build number on the same platform, so raise the number before every Mac upload. On the macOS version page use the screenshots in `store/apple/mac/screenshots/{en,es,fr}` (2880 × 1800), the same descriptions and keywords, and the same App Privacy answers. The build appears under the macOS version's Build section after processing.
 
 ## 4. Fill in the App Store listing
 
