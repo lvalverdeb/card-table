@@ -1864,11 +1864,13 @@ let S = null, token = 0, opp = 3;
 
 function deal(keep) {
   const d = shuffled(), n = opp + 1, names = SEATS[opp], hands = Array.from({ length: n }, () => []);
-  d.forEach((c, i) => hands[i % n].push(c));
-  const turn = hands.findIndex(h => h.includes(START));
   keep = keep && S && S.n === n;
+  /* 52 cards do not split evenly three ways: the seat that takes the extra card rotates each round, starting at random */
+  const off = keep ? ((S.off | 0) + 1) % n : Math.floor(Math.random() * n);
+  d.forEach((c, i) => hands[(i + off) % n].push(c));
+  const turn = hands.findIndex(h => h.includes(START));
   S = {
-    n, names, hands, lo: [0, 0, 0, 0], hi: [0, 0, 0, 0], empty: true, turn, over: false, winner: -1,
+    n, names, hands, off, lo: [0, 0, 0, 0], hi: [0, 0, 0, 0], empty: true, turn, over: false, winner: -1,
     totals: keep ? S.totals : Array(n).fill(0), rounds: keep ? S.rounds : 0, msg: ''
   };
   say(S, 'holds7', { p: turn });
