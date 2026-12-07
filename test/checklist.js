@@ -268,6 +268,14 @@ const mkState = (tab, found, waste, upIds) => {
   await sp.goto(URL + '#sevens'); await sp.reload(); await sleep(500);
   const svPanel = await sp.evaluate(() => { const o = document.querySelector('#s-sevens [data-el="over"]'); return !o.hidden && o.textContent.includes('You won the round') && !!o.querySelector('[data-act="next"]') && o.querySelectorAll('tbody tr').length === 2; });
   ok('16 Rummy and Sevens show their round result through the shared panel', ruPanel && svPanel && serrs.length === 0, `rummy=${ruPanel} sevens=${svPanel} errors=${serrs.join(' | ')}`);
+  // 16b. The Sevens skill switch defaults to Medium, and a change survives a reload without touching the round
+  const SV2 = { n: 2, names: ['You', 'North'], hands: [[32, 33], [1, 2, 3]], lo: [0, 0, 0, 0], hi: [0, 0, 0, 0], empty: true, turn: 0, over: false, winner: -1, totals: [0, 0], rounds: 0, msg: '' };
+  await sp.evaluate(v => localStorage.setItem('sevens-v1', JSON.stringify({ S: v })), SV2);
+  await sp.reload(); await sleep(500);
+  const svDefault = await sp.evaluate(() => document.querySelector('#s-sevens [data-skill][aria-pressed="true"]').dataset.skill);
+  await sp.click('#s-sevens [data-skill="hard"]'); await sleep(200); await sp.reload(); await sleep(500);
+  const svSkill = await sp.evaluate(() => { const d = JSON.parse(localStorage.getItem('sevens-v1')); return { saved: d.skill, hands: d.S.hands, pressed: document.querySelector('#s-sevens [data-skill][aria-pressed="true"]').dataset.skill }; });
+  ok('16b Sevens skill defaults to Medium and a change persists without touching the round', svDefault === 'medium' && svSkill.saved === 'hard' && svSkill.pressed === 'hard' && eq(svSkill.hands, SV2.hands) && serrs.length === 0, `${JSON.stringify(svSkill)} default=${svDefault} errors=${serrs.join(' | ')}`);
   // 17. FreeCell keeps a selection when the Sound button is pressed
   await sp.goto(URL + '#freecell'); await sp.reload(); await sleep(500);
   await sp.evaluate(() => { const cards = document.querySelectorAll('#s-freecell [data-col="0"][data-idx]'); cards[cards.length - 1].click(); });

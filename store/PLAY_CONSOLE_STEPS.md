@@ -6,7 +6,7 @@ Everything the Play Console asks for is in this folder. The steps below follow t
 
 | Item | Where |
 |---|---|
-| Signed release bundle (versionCode 1, versionName 1.0, target API 36, min API 24) | `android/app/build/outputs/bundle/release/app-release.aab` |
+| Signed release bundle (versionCode 2, versionName 1.0, target API 36, min API 24) | `android/app/build/outputs/bundle/release/app-release.aab` |
 | App icon, 512 × 512 PNG | `store/graphics/icon-512.png` |
 | Feature graphic, 1024 × 500 PNG | `store/graphics/feature-graphic-1024x500.png` |
 | Phone screenshots, 1080 × 1920, seven per language | `store/screenshots/{en,es,fr}/phone-*.png` |

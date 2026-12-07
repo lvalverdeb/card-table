@@ -13,7 +13,7 @@ Six classic card games on one quiet green table: Klondike, FreeCell, Rummy, Hear
 | Rummy | You + 1 to 3 | Draw, meld sets and runs, empty your hand. First to 100 points. |
 | Hearts | You + 3 | Take tricks, dodge the hearts and the queen of spades. |
 | Crazy Eights | You + 1 to 3 | Match suit or rank; eights are wild. |
-| Sevens | You + 1 to 3 | Lay cards outward from the sevens. |
+| Sevens | You + 1 to 3 | Lay cards outward from the sevens. Easy, Medium or Hard opponents. |
 
 Five card designs including a large-print deck, gentle sound effects, a How to play panel for every game, and saved games that resume where you left off.
 

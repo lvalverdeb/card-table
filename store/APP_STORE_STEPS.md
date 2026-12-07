@@ -6,7 +6,7 @@ Apple's process has fewer forms than Google's but needs a paid membership and a 
 
 | Item | Where |
 |---|---|
-| iOS project, bundle id `com.lvalverdeb.cardtable`, version 1.0, iPhone and iPad. Builds 1 and 2 are on App Store Connect and build 2 is the one submitted for review; the project is set to build 3 for the next upload | `ios/App/App.xcodeproj` |
+| iOS project, bundle id `com.lvalverdeb.cardtable`, version 1.0, iPhone and iPad. Builds 1 to 3 are on App Store Connect and build 2 is the one submitted for review; the project is set to build 4 for the next upload | `ios/App/App.xcodeproj` |
 | App icon (1024 × 1024, in the asset catalog) and splash | `ios/App/App/Assets.xcassets` |
 | Screenshots, one named set per App Store Connect slot, in `store/apple/screenshots/{en,es,fr}/`: | |
 | · iPhone with Dynamic Island (medium display), 1206 × 2622, **required**, seven shots | `iphone-dynamic-island-medium-*.png` |

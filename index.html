@@ -140,7 +140,7 @@ footer{
   border-top:1px solid var(--line);
 }
 .group{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
-.hint{margin:0;font-size:.82rem;opacity:.65}
+.hint{margin:0;font-size:.82rem;opacity:.65;flex:1 1 12em;min-width:0;text-align:center}   /* wraps its text before pushing the controls to a second row */
 @media (max-width:820px){.hint{display:none} footer{justify-content:center;gap:8px} footer .group{display:contents}}   /* one flow of buttons packs the rows tighter */
 @media (max-width:420px){footer button{font-size:.82rem;padding:0 .8em} .seg button{padding:0 .7em} .stats{gap:10px}}
 button{
@@ -423,6 +423,12 @@ button.pc{cursor:pointer}
         <button type="button" data-opp="2" aria-pressed="false">2</button>
         <button type="button" data-opp="3" aria-pressed="true">3</button>
       </div>
+      <span class="seg-l" data-i18n="skill">Skill</span>
+      <div class="seg" role="group" aria-label="Computer skill level" data-i18n-label="skill_group">
+        <button type="button" data-skill="easy" data-i18n="easy" aria-pressed="false">Easy</button>
+        <button type="button" data-skill="medium" data-i18n="medium" aria-pressed="true">Medium</button>
+        <button type="button" data-skill="hard" data-i18n="hard" aria-pressed="false">Hard</button>
+      </div>
       <button type="button" data-act="new" data-i18n="new_game">New game</button>
     </div>
   </footer>
@@ -544,7 +550,8 @@ const LANGS = {
         how: ['A seven starts its suit’s row. After that, play the next card up or down in a suit already on the table.',
           'Cards you can play are raised. If you cannot play, press Pass.',
           'The round ends when a hand is empty. Each card left in a hand is one penalty point.',
-          'The lowest total across the rounds leads.']
+          'The lowest total across the rounds leads.',
+          'Skill sets how the computer plays: Easy plays any card it can, Medium holds back the cards next to the sevens, Hard also plays to free its own cards.']
       },
       eights: {
         p: 'Crazy Eights is a shedding game: match the top card of the pile, or change the suit with an eight. The first to empty their hand wins the round.',
@@ -657,7 +664,8 @@ const LANGS = {
         how: ['Un siete abre la fila de su palo. Después, juega la carta siguiente hacia arriba o hacia abajo de un palo que ya esté en la mesa.',
           'Las cartas que puedes jugar se levantan. Si no puedes jugar, presiona Pasar.',
           'La ronda termina cuando una mano queda vacía. Cada carta que queda en una mano es un punto de penalización.',
-          'Va ganando el total más bajo a lo largo de las rondas.']
+          'Va ganando el total más bajo a lo largo de las rondas.',
+          'El nivel define cómo juega la computadora: Fácil juega cualquier carta que pueda, Medio guarda las cartas junto a los sietes, Difícil además juega para liberar sus propias cartas.']
       },
       eights: {
         p: 'Ochos locos es un juego de descarte: iguala la carta de arriba de la pila, o cambia el palo con un ocho. El primero en quedarse sin cartas gana la ronda.',
@@ -699,6 +707,7 @@ const LANGS = {
       meld: 'Bajar', discard: 'Descartar', sort_suit: 'Ordenar por palo', sort_rank: 'Ordenar por número',
       hint_rummy: 'Un grupo son 3 o 4 cartas del mismo número. Una escalera son 3 o más seguidas del mismo palo.',
       opponents: 'Rivales', opp_group: 'Número de jugadores de la computadora', new_match: 'Nueva partida', new_game: 'Nuevo juego', pass: 'Pasar',
+      skill: 'Nivel', skill_group: 'Nivel de la computadora', easy: 'Fácil', medium: 'Medio', hard: 'Difícil',
       hint_sevens: 'Juega un siete, o la carta siguiente hacia arriba o hacia abajo de un palo que ya esté en la mesa.',
       hint_eights: 'Iguala el palo o el número. Un ocho va sobre cualquier carta.',
       pass3: 'Pasar 3 cartas', hint_hearts: 'Cada corazón vale 1 punto y la reina de picas, 13. Gana el puntaje más bajo.',
@@ -794,7 +803,8 @@ const LANGS = {
         how: ['Un sept ouvre la rangée de sa couleur. Ensuite, jouez la carte juste au-dessus ou au-dessous dans une couleur déjà sur la table.',
           'Les cartes que vous pouvez jouer sont relevées. Si vous ne pouvez pas jouer, appuyez sur Passer.',
           'La manche se termine quand une main est vide. Chaque carte restée en main compte un point de pénalité.',
-          'Le total le plus bas au fil des manches mène.']
+          'Le total le plus bas au fil des manches mène.',
+          'Le niveau règle le jeu de l’ordinateur : Facile joue n’importe quelle carte possible, Moyen garde les cartes voisines des sept, Difficile joue en plus pour libérer ses propres cartes.']
       },
       eights: {
         p: 'Le huit américain est un jeu de défausse : suivez la carte du dessus de la pile, ou changez de couleur avec un huit. Le premier à vider sa main gagne la manche.',
@@ -836,6 +846,7 @@ const LANGS = {
       meld: 'Poser', discard: 'Défausser', sort_suit: 'Trier par couleur', sort_rank: 'Trier par valeur',
       hint_rummy: 'Un brelan, c’est 3 ou 4 cartes de même valeur. Une suite, c’est 3 cartes ou plus qui se suivent dans la même couleur.',
       opponents: 'Adversaires', opp_group: 'Nombre de joueurs contrôlés par l’ordinateur', new_match: 'Nouvelle partie', new_game: 'Nouvelle partie', pass: 'Passer',
+      skill: 'Niveau', skill_group: 'Niveau de l’ordinateur', easy: 'Facile', medium: 'Moyen', hard: 'Difficile',
       hint_sevens: 'Jouez un sept, ou la carte juste au-dessus ou au-dessous dans une couleur déjà sur la table.',
       hint_eights: 'Suivez la couleur ou la valeur. Un huit se pose sur n’importe quelle carte.',
       pass3: 'Passer 3 cartes', hint_hearts: 'Chaque cœur vaut 1 point et la dame de pique en vaut 13. Le score le plus bas gagne.',
@@ -1858,9 +1869,10 @@ if (window.ResizeObserver) new ResizeObserver(render).observe(root); else window
 (() => {
 'use strict';
 const KEY = 'sevens-v1', START = 32; /* 7 of diamonds */
+const SKILLS = ['easy', 'medium', 'hard'];
 const root = document.querySelector('#s-sevens');
 const el = n => root.querySelector('[data-el="' + n + '"]');
-let S = null, token = 0, opp = 3;
+let S = null, token = 0, opp = 3, skill = 'medium';
 
 function deal(keep) {
   const d = shuffled(), n = opp + 1, names = SEATS[opp], hands = Array.from({ length: n }, () => []);
@@ -1896,18 +1908,23 @@ function playCard(p, id) {
   } else S.turn = (p + 1) % S.n;
 }
 function pass(p) { say(S, 'passed', { p }); S.turn = (p + 1) % S.n; }
-function aiMove(p) {
-  const h = S.hands[p], opts = h.filter(playable);
-  if (!opts.length) { pass(p); return; }
+/* Easy plays any legal card. Medium plays the card farthest from its seven, keeping the cards next to the sevens as
+   blockers. Hard also prefers the play that frees the most of its own cards further along the same suit. */
+function choose(h, opts) {
+  if (skill === 'easy') return opts[Math.floor(Math.random() * opts.length)];
   let best = opts[0], bestV = -Infinity;
   opts.forEach(c => {
     const s = cSuit(c), r = cRank(c);
-    /* cards of my own that this play unlocks further along the same suit */
-    const beyond = h.filter(o => o !== c && cSuit(o) === s && (r === 7 || (r < 7 ? cRank(o) < r : cRank(o) > r))).length;
+    const beyond = skill === 'hard' ? h.filter(o => o !== c && cSuit(o) === s && (r === 7 || (r < 7 ? cRank(o) < r : cRank(o) > r))).length : 0;
     const v = beyond * 2 - (beyond ? 0 : 1) + Math.abs(r - 7) * 0.1;
     if (v > bestV) { bestV = v; best = c; }
   });
-  playCard(p, best);
+  return best;
+}
+function aiMove(p) {
+  const h = S.hands[p], opts = h.filter(playable);
+  if (!opts.length) { pass(p); return; }
+  playCard(p, choose(h, opts));
 }
 async function run() {
   const my = ++token;
@@ -1917,7 +1934,7 @@ async function run() {
     aiMove(S.turn); render(); persist();
   }
 }
-const persist = () => saveKey(KEY, { S });
+const persist = () => saveKey(KEY, { S, skill });
 function done() { render(); persist(); run(); }
 
 function overHTML() {
@@ -1950,13 +1967,15 @@ function render() {
   handHTML(el('hand'), hand, id => mine && playable(id) ? 'can' : 'dim', cw, W);
   root.querySelector('[data-act="pass"]').disabled = !(mine && !can);
   root.querySelectorAll('[data-opp]').forEach(b => b.setAttribute('aria-pressed', +b.dataset.opp === S.n - 1));
+  root.querySelectorAll('[data-skill]').forEach(b => b.setAttribute('aria-pressed', b.dataset.skill === skill));
   setOverlay(el('over'), S.over ? 'over' : '', overHTML);
 }
 root.addEventListener('click', e => {
   if (!S) return;
   const a = e.target.closest('[data-act]'), act = a && a.dataset.act;
-  const o = e.target.closest('[data-opp]');
+  const o = e.target.closest('[data-opp]'), k = e.target.closest('[data-skill]');
   if (o) { opp = +o.dataset.opp; deal(false); sfx.shuffle(); done(); return; }
+  if (k) { skill = k.dataset.skill; render(); persist(); return; }   /* takes effect from the computer's next move */
   if (act === 'new') { deal(false); sfx.shuffle(); done(); return; }
   if (act === 'next') { deal(true); sfx.shuffle(); done(); return; }
   if (S.over || S.turn !== 0) return;
@@ -1968,7 +1987,11 @@ root.addEventListener('click', e => {
 });
 App.games.sevens = {
   enter() {
-    if (!S) { const d = loadKey(KEY); if (d && valid(d.S)) { S = d.S; opp = S.n - 1; S.names = SEATS[opp]; } else deal(false); }
+    if (!S) {
+      const d = loadKey(KEY);
+      if (d && SKILLS.includes(d.skill)) skill = d.skill;
+      if (d && valid(d.S)) { S = d.S; opp = S.n - 1; S.names = SEATS[opp]; } else deal(false);
+    }
     render(); run();
   },
   leave() { token++; }
