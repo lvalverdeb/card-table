@@ -1,6 +1,6 @@
 {
   "name": "card-table",
-  "version": "1.0.0",
+  "version": "1.0.1",
   "description": "Card Table: six card games in one page",
   "scripts": {
     "build": "rm -rf dist && mkdir dist && cp index.html dist/ && cp -R fonts dist/",
