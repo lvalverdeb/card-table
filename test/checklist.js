@@ -276,6 +276,18 @@ const mkState = (tab, found, waste, upIds) => {
   await sp.click('#s-sevens [data-skill="hard"]'); await sleep(200); await sp.reload(); await sleep(500);
   const svSkill = await sp.evaluate(() => { const d = JSON.parse(localStorage.getItem('sevens-v1')); return { saved: d.skill, hands: d.S.hands, pressed: document.querySelector('#s-sevens [data-skill][aria-pressed="true"]').dataset.skill }; });
   ok('16b Sevens skill defaults to Medium and a change persists without touching the round', svDefault === 'medium' && svSkill.saved === 'hard' && svSkill.pressed === 'hard' && eq(svSkill.hands, SV2.hands) && serrs.length === 0, `${JSON.stringify(svSkill)} default=${svDefault} errors=${serrs.join(' | ')}`);
+  // 16c. Sevens: a computer pass is only legal with no playable card; a cheat is flagged on the status line
+  const SV3 = { n: 2, names: ['You', 'North'], hands: [[5], [0, 1]], lo: [7, 0, 0, 0], hi: [7, 0, 0, 0], empty: false, turn: 1, over: false, winner: -1, totals: [0, 0], rounds: 0, msg: '' };
+  await sp.evaluate(v => localStorage.setItem('sevens-v1', JSON.stringify({ S: v })), SV3);
+  await sp.reload(); await sleep(1500);
+  const svPass = await sp.evaluate(() => { const d = JSON.parse(localStorage.getItem('sevens-v1')).S; return { turn: d.turn, warn: d.warn || null, hands: d.hands, status: document.querySelector('#s-sevens [data-el="status"]').textContent }; });
+  const SV4 = Object.assign({}, SV3, { turn: 0, warn: ['cheat', { p: 1, c: '6♣' }] });
+  await sp.evaluate(v => localStorage.setItem('sevens-v1', JSON.stringify({ S: v })), SV4);
+  await sp.reload(); await sleep(500);
+  const svWarn = await sp.evaluate(() => document.querySelector('#s-sevens [data-el="status"]').textContent);
+  ok('16c Sevens flags a pass made while holding a playable card, and a legitimate pass passes clean',
+    svPass.turn === 0 && svPass.warn === null && eq(svPass.hands, SV3.hands) && svPass.status.includes('North passes.') && !svPass.status.includes('Warning') && svWarn.includes('Warning: North passed while holding a playable card (6♣).') && serrs.length === 0,
+    `${JSON.stringify(svPass)} warnStatus=${JSON.stringify(svWarn)} errors=${serrs.join(' | ')}`);
   // 17. FreeCell keeps a selection when the Sound button is pressed
   await sp.goto(URL + '#freecell'); await sp.reload(); await sleep(500);
   await sp.evaluate(() => { const cards = document.querySelectorAll('#s-freecell [data-col="0"][data-idx]'); cards[cards.length - 1].click(); });

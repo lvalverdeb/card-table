@@ -597,6 +597,7 @@ const LANGS = {
       played: '{n} played {c}.', played_you: 'You played {c}.',
       played_called: '{n} played {c} and called {s}.', played_called_you: 'You played {c} and called {s}.',
       passed: '{n} passes.', passed_you: 'You pass.',
+      cheat: 'Warning: {n} passed while holding a playable card ({c}).', cheat_you: 'Warning: you passed while holding a playable card ({c}).',
       won_round: '{n} won the round', won_round_you: 'You won the round',
       penalty_p: 'Each card left in a hand counts one penalty point. The lowest total leads.',
       your_turn_play: 'Your turn: play a raised card.', your_lead: 'Your lead: play a raised card.',
@@ -736,6 +737,7 @@ const LANGS = {
       played: '{n} jugó {c}.', played_you: 'Jugaste {c}.',
       played_called: '{n} jugó {c} y pidió {s}.', played_called_you: 'Jugaste {c} y pediste {s}.',
       passed: '{n} pasa.', passed_you: 'Pasas.',
+      cheat: 'Aviso: {n} pasó teniendo una carta jugable ({c}).', cheat_you: 'Aviso: pasaste teniendo una carta jugable ({c}).',
       won_round: '{n} ganó la ronda', won_round_you: 'Ganaste la ronda',
       penalty_p: 'Cada carta que queda en una mano cuenta un punto de penalización. Va ganando el total más bajo.',
       your_turn_play: 'Tu turno: juega una carta levantada.', your_lead: 'Sales tú: juega una carta levantada.',
@@ -875,6 +877,7 @@ const LANGS = {
       played: '{n} a joué {c}.', played_you: 'Vous avez joué {c}.',
       played_called: '{n} a joué {c} et demandé {s}.', played_called_you: 'Vous avez joué {c} et demandé {s}.',
       passed: '{n} passe.', passed_you: 'Vous passez.',
+      cheat: 'Attention : {n} a passé en ayant une carte jouable ({c}).', cheat_you: 'Attention : vous avez passé en ayant une carte jouable ({c}).',
       won_round: '{n} a gagné la manche', won_round_you: 'Vous avez gagné la manche',
       penalty_p: 'Chaque carte restée en main compte un point de pénalité. Le total le plus bas mène.',
       your_turn_play: 'À vous : jouez une carte relevée.', your_lead: 'À vous d’entamer : jouez une carte relevée.',
@@ -1907,7 +1910,13 @@ function playCard(p, id) {
     if (p === 0) sfx.win();
   } else S.turn = (p + 1) % S.n;
 }
-function pass(p) { say(S, 'passed', { p }); S.turn = (p + 1) % S.n; }
+/* A pass is only legal with no playable card. Anything else is a cheat: the pass still stands so the round goes on,
+   but the warning stays on the status line for the rest of the round. */
+function pass(p) {
+  const held = S.hands[p].filter(playable);
+  if (held.length) S.warn = ['cheat', { p, c: held.map(cName).join(' ') }];
+  say(S, 'passed', { p }); S.turn = (p + 1) % S.n;
+}
 /* Easy plays any legal card. Medium plays the card farthest from its seven, keeping the cards next to the sevens as
    blockers. Hard also prefers the play that frees the most of its own cards further along the same suit. */
 function choose(h, opts) {
@@ -1963,7 +1972,8 @@ function render() {
   el('rows').innerHTML = rows;
   let prompt = '';
   if (!S.over) prompt = !mine ? tp(S, S.turn, 'to_play') : can ? t('your_turn_play') : t('no_card_pass');
-  el('status').textContent = [said(S), prompt].filter(Boolean).join(' ');
+  const warn = S.warn ? tp(S, S.warn[1].p, S.warn[0], S.warn[1]) : '';
+  el('status').textContent = [said(S), warn, prompt].filter(Boolean).join(' ');
   handHTML(el('hand'), hand, id => mine && playable(id) ? 'can' : 'dim', cw, W);
   root.querySelector('[data-act="pass"]').disabled = !(mine && !can);
   root.querySelectorAll('[data-opp]').forEach(b => b.setAttribute('aria-pressed', +b.dataset.opp === S.n - 1));
